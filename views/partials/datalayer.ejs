@@ -1,0 +1,34 @@
+<!-- Google Tag Manager Data Layer -->
+<script>
+  // Initialize Data Layer (must be before GTM script)
+  window.dataLayer = window.dataLayer || [];
+  
+  <% if (typeof dataLayerData !== 'undefined' && dataLayerData) { %>
+    // Push page-specific data
+    window.dataLayer.push(<%- JSON.stringify(dataLayerData) %>);
+  <% } else { %>
+    // Push basic page view if no specific data
+    window.dataLayer.push({
+      'event': 'page_view',
+      'page_type': 'general'
+    });
+  <% } %>
+</script>
+
+<!-- Google Tag Manager -->
+<!-- 
+  To use Google Tag Manager:
+  1. Create a GTM account at https://tagmanager.google.com
+  2. Get your GTM ID (format: GTM-XXXXXXX)
+  3. Replace 'GTM-XXXXXXX' below with your actual ID
+  4. Uncomment the code below
+-->
+
+<!-- 
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
+-->
+<!-- End Google Tag Manager -->

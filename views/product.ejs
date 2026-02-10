@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= product.name %> - ShopHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <%- include('partials/datalayer') %>
+</head>
+<body>
+  <%- include('partials/datalayer-noscript') %>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">ShopHub</a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <% if (user) { %>
+          <a href="/orders">My Orders</a>
+          <a href="/cart" class="cart-link">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            Cart
+          </a>
+          <span class="user-name">Hi, <%= user.name %></span>
+          <a href="/logout" class="btn-logout">Logout</a>
+        <% } else { %>
+          <a href="/login" class="btn-primary">Login</a>
+          <a href="/register" class="btn-secondary">Register</a>
+        <% } %>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="/">Home</a> / 
+        <a href="/?category=<%= product.category.slug %>"><%= product.category.name %></a> / 
+        <%= product.name %>
+      </div>
+
+      <div class="product-detail">
+        <div class="product-image-large">
+          <img src="<%= product.image %>" alt="<%= product.name %>">
+        </div>
+
+        <div class="product-detail-info">
+          <h1><%= product.name %></h1>
+          
+          <div class="product-meta">
+            <span class="brand-badge"><%= product.brand.name %></span>
+            <span class="category-badge"><%= product.category.name %></span>
+          </div>
+
+          <div class="product-rating-large">
+            <span class="stars">★★★★★</span>
+            <span class="rating-value"><%= product.rating %> (<%= product.reviews %> reviews)</span>
+          </div>
+
+          <div class="product-price-large">
+            <span class="price">$<%= product.price.toFixed(2) %></span>
+            <% if (product.originalPrice) { %>
+              <span class="original-price">$<%= product.originalPrice.toFixed(2) %></span>
+              <span class="discount">Save $<%= (product.originalPrice - product.price).toFixed(2) %></span>
+            <% } %>
+          </div>
+
+          <div class="product-description">
+            <h3>Description</h3>
+            <p><%= product.description %></p>
+          </div>
+
+          <div class="product-stock-info">
+            <% if (product.inStock) { %>
+              <p class="in-stock">✓ In Stock (<%= product.stock %> available)</p>
+            <% } else { %>
+              <p class="out-of-stock">✗ Out of Stock</p>
+            <% } %>
+          </div>
+
+          <% if (user && product.inStock) { %>
+            <form action="/cart/add/<%= product._id %>" method="POST" class="add-to-cart-form">
+              <div class="quantity-selector">
+                <label>Quantity:</label>
+                <input type="number" name="quantity" value="1" min="1" max="<%= product.stock %>" required>
+              </div>
+              <button type="submit" class="btn-primary btn-large">Add to Cart</button>
+            </form>
+          <% } else if (!user) { %>
+            <a href="/login" class="btn-primary btn-large">Login to Purchase</a>
+          <% } %>
+        </div>
+      </div>
+
+      <% if (relatedProducts.length > 0) { %>
+        <div class="related-products">
+          <h2>Related Products</h2>
+          <div class="products-grid">
+            <% relatedProducts.forEach(relatedProduct => { %>
+              <div class="product-card">
+                <img src="<%= relatedProduct.image %>" alt="<%= relatedProduct.name %>">
+                <div class="product-info">
+                  <h3><%= relatedProduct.name %></h3>
+                  <p class="product-category"><%= relatedProduct.category.name %></p>
+                  <div class="product-price">
+                    <span class="price">$<%= relatedProduct.price.toFixed(2) %></span>
+                  </div>
+                  <a href="/product/<%= relatedProduct._id %>" class="btn-primary btn-block">View Details</a>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

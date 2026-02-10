@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart - ShopHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <%- include('partials/datalayer') %>
+</head>
+<body>
+  <%- include('partials/datalayer-noscript') %>
+  <%- include('partials/navbar') %>
+
+  <main>
+    <div class="container">
+      <h1>Shopping Cart</h1>
+
+      <% if (!cart.items || cart.items.length === 0) { %>
+        <div class="empty-cart">
+          <p>Your cart is empty</p>
+          <a href="/" class="btn-primary">Continue Shopping</a>
+        </div>
+      <% } else { %>
+        <div class="cart-layout">
+          <div class="cart-items">
+            <% cart.items.forEach(item => { %>
+              <div class="cart-item">
+                <img src="<%= item.product.image %>" alt="<%= item.product.name %>">
+                <div class="cart-item-details">
+                  <h3><%= item.product.name %></h3>
+                  <p class="cart-item-price">$<%= item.product.price.toFixed(2) %></p>
+                  <p class="cart-item-stock">Stock: <%= item.product.stock %></p>
+                </div>
+                <div class="cart-item-actions">
+                  <form action="/cart/update/<%= item.product._id %>" method="POST" class="quantity-form">
+                    <label>Qty:</label>
+                    <input type="number" name="quantity" value="<%= item.quantity %>" min="1" max="<%= item.product.stock %>" onchange="this.form.submit()">
+                  </form>
+                  <form action="/cart/remove/<%= item.product._id %>" method="POST" class="remove-form">
+                    <button type="submit" class="btn-remove">Remove</button>
+                  </form>
+                </div>
+                <div class="cart-item-total">
+                  $<%= (item.product.price * item.quantity).toFixed(2) %>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+
+          <div class="cart-summary">
+            <h2>Order Summary</h2>
+            <div class="summary-row">
+              <span>Subtotal:</span>
+              <span>$<%= total.toFixed(2) %></span>
+            </div>
+            <div class="summary-row">
+              <span>Shipping:</span>
+              <span>Free</span>
+            </div>
+            <div class="summary-row summary-total">
+              <span>Total:</span>
+              <span>$<%= total.toFixed(2) %></span>
+            </div>
+            <a href="/checkout" class="btn-primary btn-block">Proceed to Checkout</a>
+            <a href="/" class="btn-secondary btn-block">Continue Shopping</a>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

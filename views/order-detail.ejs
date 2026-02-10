@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Details - ShopHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <%- include('partials/datalayer') %>
+</head>
+<body>
+  <%- include('partials/datalayer-noscript') %>
+  <%- include('partials/navbar') %>
+
+  <main>
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="/">Home</a> / <a href="/orders">My Orders</a> / Order Details
+      </div>
+
+      <div class="order-detail">
+        <div class="order-detail-header">
+          <div>
+            <h1>Order #<%= order._id.toString().slice(-8).toUpperCase() %></h1>
+            <p class="order-date">Placed on <%= new Date(order.createdAt).toLocaleString() %></p>
+          </div>
+          <div class="order-status-badge status-<%= order.status %>">
+            <%= order.status.charAt(0).toUpperCase() + order.status.slice(1) %>
+          </div>
+        </div>
+
+        <div class="order-detail-content">
+          <div class="order-items-section">
+            <h2>Order Items</h2>
+            <% order.items.forEach(item => { %>
+              <div class="order-item-detail">
+                <% if (item.product && item.product.image) { %>
+                  <img src="<%= item.product.image %>" alt="<%= item.name %>">
+                <% } else { %>
+                  <img src="https://via.placeholder.com/100" alt="<%= item.name %>">
+                <% } %>
+                <div class="order-item-info">
+                  <h3><%= item.name %></h3>
+                  <p>Quantity: <%= item.quantity %></p>
+                  <p>Price: $<%= item.price.toFixed(2) %></p>
+                </div>
+                <div class="order-item-total">
+                  $<%= (item.price * item.quantity).toFixed(2) %>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+
+          <div class="order-info-section">
+            <div class="info-card">
+              <h3>Shipping Address</h3>
+              <p><%= order.shippingAddress.street %></p>
+              <p><%= order.shippingAddress.city %>, <%= order.shippingAddress.state %> <%= order.shippingAddress.zipCode %></p>
+              <p><%= order.shippingAddress.country %></p>
+            </div>
+
+            <div class="info-card">
+              <h3>Payment Method</h3>
+              <p><%= order.paymentMethod.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()) %></p>
+            </div>
+
+            <div class="info-card">
+              <h3>Order Summary</h3>
+              <div class="summary-row">
+                <span>Subtotal:</span>
+                <span>$<%= order.totalAmount.toFixed(2) %></span>
+              </div>
+              <div class="summary-row">
+                <span>Shipping:</span>
+                <span>Free</span>
+              </div>
+              <div class="summary-row summary-total">
+                <span>Total:</span>
+                <span>$<%= order.totalAmount.toFixed(2) %></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="order-actions">
+          <a href="/orders" class="btn-secondary">Back to Orders</a>
+          <a href="/" class="btn-primary">Continue Shopping</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

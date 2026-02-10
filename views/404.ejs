@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found - ShopHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/navbar') %>
+
+  <main>
+    <div class="error-page">
+      <div class="container">
+        <div class="error-content">
+          <h1 class="error-code">404</h1>
+          <h2>Oops! Page Not Found</h2>
+          <p>The page you're looking for doesn't exist or has been moved.</p>
+          <div class="error-actions">
+            <a href="/" class="btn-primary btn-large">Go Home</a>
+            <a href="/shop" class="btn-secondary btn-large">Browse Products</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

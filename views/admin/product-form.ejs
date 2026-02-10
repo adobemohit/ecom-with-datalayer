@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= product ? 'Edit' : 'Add' %> Product - Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <%- include('../partials/datalayer') %>
+</head>
+<body>
+  <%- include('../partials/datalayer-noscript') %>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">ShopHub Admin</a>
+      <div class="nav-links">
+        <a href="/" target="_blank">View Store</a>
+        <a href="/admin">Dashboard</a>
+        <a href="/admin/products" class="active">Products</a>
+        <a href="/admin/categories">Categories</a>
+        <a href="/admin/brands">Brands</a>
+        <span class="user-name">Admin: <%= user.name %></span>
+        <a href="/logout" class="btn-logout">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <div class="admin-header">
+        <h1><%= product ? 'Edit' : 'Add New' %> Product</h1>
+      </div>
+
+      <div class="admin-form-container">
+        <% if (error) { %>
+          <div class="alert alert-error"><%= error %></div>
+        <% } %>
+
+        <form action="<%= product ? '/admin/products/edit/' + product._id : '/admin/products/add' %>" method="POST" enctype="multipart/form-data" class="admin-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Product Name *</label>
+              <input type="text" name="name" required value="<%= product ? product.name : '' %>" placeholder="Enter product name">
+            </div>
+
+            <div class="form-group">
+              <label>SKU (Stock Keeping Unit) *</label>
+              <input type="text" name="sku" required value="<%= product ? product.sku : '' %>" placeholder="PROD-001" style="text-transform: uppercase;">
+              <small>Unique product identifier (auto-converted to uppercase)</small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Description *</label>
+            <textarea name="description" required rows="4" placeholder="Enter product description"><%= product ? product.description : '' %></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Price *</label>
+              <input type="number" name="price" step="0.01" required value="<%= product ? product.price : '' %>" placeholder="29.99">
+            </div>
+
+            <div class="form-group">
+              <label>Original Price</label>
+              <input type="number" name="originalPrice" step="0.01" value="<%= product && product.originalPrice ? product.originalPrice : '' %>" placeholder="39.99">
+              <small>For showing discounts</small>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Category *</label>
+              <select name="category" required>
+                <option value="">Select Category</option>
+                <% categories.forEach(cat => { %>
+                  <option value="<%= cat._id %>" <%= product && product.category._id.toString() === cat._id.toString() ? 'selected' : '' %>>
+                    <%= cat.name %>
+                  </option>
+                <% }); %>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Brand *</label>
+              <select name="brand" required>
+                <option value="">Select Brand</option>
+                <% brands.forEach(brand => { %>
+                  <option value="<%= brand._id %>" <%= product && product.brand._id.toString() === brand._id.toString() ? 'selected' : '' %>>
+                    <%= brand.name %>
+                  </option>
+                <% }); %>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Stock Quantity *</label>
+            <input type="number" name="stock" required value="<%= product ? product.stock : '' %>" placeholder="100">
+          </div>
+
+          <!-- Image Upload Section -->
+          <div class="image-upload-section">
+            <h3>Product Image</h3>
+            <% if (product && product.image) { %>
+              <div class="current-image">
+                <p><strong>Current Image:</strong></p>
+                <img src="<%= product.image %>" alt="Current product image" class="preview-image">
+              </div>
+            <% } %>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Upload New Image</label>
+                <input type="file" name="productImage" accept="image/*" id="imageFile" onchange="previewImage(event)">
+                <small>Allowed: JPG, PNG, GIF, WebP (Max 5MB)</small>
+              </div>
+
+              <div class="form-group">
+                <label>Or Enter Image URL</label>
+                <input type="text" name="imageUrl" id="imageUrl" placeholder="https://example.com/image.jpg">
+                <small>Leave both blank for auto-generated placeholder</small>
+              </div>
+            </div>
+
+            <div id="imagePreview" style="display: none;">
+              <p><strong>Preview:</strong></p>
+              <img id="preview" class="preview-image" alt="Image preview">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" name="featured" <%= product && product.featured ? 'checked' : '' %>>
+              <span>Featured Product</span>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary"><%= product ? 'Update' : 'Create' %> Product</button>
+            <a href="/admin/products" class="btn-secondary">Cancel</a>
+          </div>
+        </form>
+
+        <script>
+          function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+              const reader = new FileReader();
+              reader.onload = function(e) {
+                const preview = document.getElementById('preview');
+                const previewContainer = document.getElementById('imagePreview');
+                preview.src = e.target.result;
+                previewContainer.style.display = 'block';
+                // Clear URL input when file is selected
+                document.getElementById('imageUrl').value = '';
+              };
+              reader.readAsDataURL(file);
+            }
+          }
+
+          // Clear file input when URL is entered
+          document.getElementById('imageUrl').addEventListener('input', function() {
+            if (this.value) {
+              document.getElementById('imageFile').value = '';
+              document.getElementById('imagePreview').style.display = 'none';
+            }
+          });
+        </script>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

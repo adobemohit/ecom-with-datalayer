@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop - ShopHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <%- include('partials/datalayer') %>
+</head>
+<body>
+  <%- include('partials/datalayer-noscript') %>
+  <%- include('partials/navbar') %>
+
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <h1>Shop Our Collection</h1>
+        <p>Browse <%= products.length %> amazing products</p>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="shop-layout">
+        <!-- Sidebar Filters -->
+        <aside class="shop-sidebar">
+          <div class="filter-section">
+            <h3>Search Products</h3>
+            <form method="GET" action="/shop">
+              <input type="text" name="search" placeholder="Search..." value="<%= filters.search || '' %>" class="search-input">
+              <button type="submit" class="btn-primary btn-block">Search</button>
+            </form>
+          </div>
+
+          <div class="filter-section">
+            <h3>Categories</h3>
+            <div class="filter-list">
+              <a href="/shop" class="filter-item <%= !filters.category ? 'active' : '' %>">
+                All Categories
+              </a>
+              <% categories.forEach(cat => { %>
+                <a href="/shop?category=<%= cat.slug %>" class="filter-item <%= filters.category === cat.slug ? 'active' : '' %>">
+                  <%= cat.name %>
+                </a>
+              <% }); %>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <h3>Brands</h3>
+            <div class="filter-list">
+              <a href="/shop" class="filter-item <%= !filters.brand ? 'active' : '' %>">
+                All Brands
+              </a>
+              <% brands.forEach(brand => { %>
+                <a href="/shop?brand=<%= brand.slug %>" class="filter-item <%= filters.brand === brand.slug ? 'active' : '' %>">
+                  <%= brand.name %>
+                </a>
+              <% }); %>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <h3>Sort By</h3>
+            <form method="GET" action="/shop">
+              <% if (filters.category) { %><input type="hidden" name="category" value="<%= filters.category %>"><% } %>
+              <% if (filters.brand) { %><input type="hidden" name="brand" value="<%= filters.brand %>"><% } %>
+              <% if (filters.search) { %><input type="hidden" name="search" value="<%= filters.search %>"><% } %>
+              <select name="sort" onchange="this.form.submit()" class="filter-select">
+                <option value="">Default</option>
+                <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+                <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+                <option value="name_asc" <%= filters.sort === 'name_asc' ? 'selected' : '' %>>Name: A-Z</option>
+                <option value="name_desc" <%= filters.sort === 'name_desc' ? 'selected' : '' %>>Name: Z-A</option>
+              </select>
+            </form>
+          </div>
+        </aside>
+
+        <!-- Products Grid -->
+        <div class="shop-content">
+          <% if (products.length === 0) { %>
+            <div class="no-products">
+              <h2>No products found</h2>
+              <p>Try adjusting your filters or search terms</p>
+              <a href="/shop" class="btn-primary">Clear Filters</a>
+            </div>
+          <% } else { %>
+            <div class="products-grid">
+              <% products.forEach(product => { %>
+                <div class="product-card">
+                  <% if (product.featured) { %>
+                    <span class="product-badge">Featured</span>
+                  <% } %>
+                  <% if (product.originalPrice && product.originalPrice > product.price) { %>
+                    <span class="product-badge discount-badge">
+                      -<%= Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) %>%
+                    </span>
+                  <% } %>
+                  <img src="<%= product.image %>" alt="<%= product.name %>">
+                  <div class="product-info">
+                    <h3><%= product.name %></h3>
+                    <p class="product-category"><%= product.category.name %> • <%= product.brand.name %></p>
+                    <div class="product-rating">
+                      <span class="stars">★★★★★</span>
+                      <span class="rating-value"><%= product.rating %> (<%= product.reviews %>)</span>
+                    </div>
+                    <div class="product-price">
+                      <span class="price">$<%= product.price.toFixed(2) %></span>
+                      <% if (product.originalPrice) { %>
+                        <span class="original-price">$<%= product.originalPrice.toFixed(2) %></span>
+                      <% } %>
+                    </div>
+                    <div class="product-stock">
+                      <% if (product.inStock) { %>
+                        <span class="in-stock">✓ In Stock</span>
+                      <% } else { %>
+                        <span class="out-of-stock">✗ Out of Stock</span>
+                      <% } %>
+                    </div>
+                    <a href="/product/<%= product._id %>" class="btn-primary btn-block">View Details</a>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+</body>
+</html>
